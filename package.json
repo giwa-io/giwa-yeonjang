@@ -1,0 +1,36 @@
+{
+  "name": "giwa-yeonjang",
+  "private": true,
+  "type": "module",
+  "description": "GIWA Yeonjang — SDK and CLI toolkit for GIWA Chain interactions",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "pnpm -r run lint",
+    "check:docs": "node scripts/check-docs.mjs",
+    "clean": "pnpm -r run clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "@giwa-io/cli": "workspace:*",
+    "@vitest/coverage-v8": "^4.1.12",
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.12"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ],
+    "overrides": {
+      "vite": ">=7.3.5 <8",
+      "zod": ">=4.6.6 <5",
+      "source-map-js": ">=1.2.2"
+    }
+  }
+}

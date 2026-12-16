@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/giwa-io/giwa-yeonjang/security/advisories/new
+    about: Please report security issues privately, not as public issues.
+  - name: GIWA documentation
+    url: https://docs.giwa.io
+    about: Guides for GIWA Chain, Dojang, and the wider ecosystem.

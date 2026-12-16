@@ -1,0 +1,21 @@
+{
+  // tsc only type-checks: each package's `lint` is `tsc --noEmit`, and tsup
+  // builds every published artifact (.js/.cjs/.d.ts). Emit options (sourceMap,
+  // declarationMap, declaration) therefore do not belong here — whether a
+  // package ships source maps is decided by `sourcemap` in its tsup.config.ts.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true
+  },
+  "exclude": ["node_modules", "dist"]
+}
+

@@ -1,0 +1,65 @@
+{
+  "name": "@giwa-io/core",
+  "version": "0.1.0",
+  "description": "Core SDK for GIWA chain interactions",
+  "keywords": [
+    "giwa",
+    "giwa-chain",
+    "ethereum",
+    "layer-2",
+    "op-stack",
+    "viem",
+    "sdk",
+    "account-abstraction",
+    "erc-4337",
+    "dojang",
+    "attestation"
+  ],
+  "homepage": "https://github.com/giwa-io/giwa-yeonjang/tree/main/packages/core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/giwa-io/giwa-yeonjang.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@giwa-io/dojang-contracts": "0.5.0"
+  },
+  "peerDependencies": {
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.3",
+    "viem": "^2.58.10"
+  },
+  "license": "MIT"
+}

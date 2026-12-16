@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GIWA Passkey AA Example</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 2rem; max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin-bottom: 1.5rem; color: #fff; }
+    .step { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+    .step h2 { font-size: 1rem; margin-bottom: 1rem; color: #aaa; }
+    label { display: block; font-size: 0.85rem; color: #888; margin-bottom: 0.25rem; }
+    input { width: 100%; padding: 0.6rem; border: 1px solid #444; border-radius: 6px; background: #111; color: #fff; font-size: 0.9rem; margin-bottom: 0.75rem; }
+    button { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; background: #3b82f6; color: #fff; font-size: 0.9rem; cursor: pointer; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button:hover:not(:disabled) { background: #2563eb; }
+    .result { margin-top: 0.75rem; padding: 0.6rem; background: #0d1117; border: 1px solid #333; border-radius: 6px; font-family: monospace; font-size: 0.8rem; word-break: break-all; }
+    .result.error { border-color: #f44; color: #f88; }
+    .hidden { display: none; }
+    #status { margin-top: 0.5rem; font-size: 0.85rem; color: #888; }
+  </style>
+</head>
+<body>
+  <h1>GIWA Passkey AA Example</h1>
+
+  <!-- Step 1: Passkey Registration -->
+  <div class="step" id="step1">
+    <h2>Step 1 — Register Passkey</h2>
+    <label for="name">Passkey Name</label>
+    <input type="text" id="name" placeholder="My GIWA Wallet" value="My GIWA Wallet" />
+    <button id="btnCreate">Create New Passkey</button>
+    <button id="btnRestore" class="hidden" style="margin-left: 0.5rem; background: #22c55e;">Use Existing Passkey</button>
+    <div id="createResult" class="result hidden"></div>
+  </div>
+
+  <!-- Step 2: Send Transaction -->
+  <div class="step hidden" id="step2">
+    <h2>Step 2 — Send Transaction</h2>
+    <label for="toAddr">Recipient Address</label>
+    <input type="text" id="toAddr" placeholder="0x..." />
+    <label for="ethValue">Amount (ETH)</label>
+    <input type="text" id="ethValue" placeholder="0.001" value="0" />
+    <button id="btnSend">Send Transaction</button>
+    <div id="sendStatus" class="hidden"></div>
+    <div id="sendResult" class="result hidden"></div>
+  </div>
+
+  <!-- Step 3: Result -->
+  <div class="step hidden" id="step3">
+    <h2>Step 3 — Result</h2>
+    <div id="txResult" class="result"></div>
+  </div>
+
+  <div id="status"></div>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+
+    let credentialId = null;
+
+    // --- Restore saved passkey on page load ---
+    (async () => {
+      const saved = localStorage.getItem('giwa_credential');
+      if (!saved) return;
+
+      const { id, publicKey } = JSON.parse(saved);
+      $('#btnRestore').classList.remove('hidden');
+
+      $('#btnRestore').addEventListener('click', async () => {
+        $('#btnRestore').disabled = true;
+        $('#createResult').classList.remove('hidden', 'error');
+        $('#createResult').textContent = 'Restoring saved passkey...';
+
+        try {
+          const resp = await fetch('/api/credential', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, publicKey }),
+          });
+          const data = await resp.json();
+          if (data.error) throw new Error(data.error);
+
+          credentialId = id;
+          $('#createResult').textContent = `Restored Credential ID: ${id}\nSmart Account: ${data.address}`;
+          $('#step2').classList.remove('hidden');
+        } catch (err) {
+          $('#createResult').classList.add('error');
+          $('#createResult').textContent = `Error: ${err.message}`;
+        } finally {
+          $('#btnRestore').disabled = false;
+        }
+      });
+    })();
+
+    // --- Utility: ArrayBuffer <-> base64url ---
+    function bufToBase64Url(buf) {
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      for (const b of bytes) binary += String.fromCharCode(b);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+
+    function base64UrlToBuf(str) {
+      const base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    function bytesToHex(bytes) {
+      return '0x' + Array.from(new Uint8Array(bytes)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // --- Step 1: Create Passkey ---
+    $('#btnCreate').addEventListener('click', async () => {
+      const name = $('#name').value.trim();
+      if (!name) return alert('Please enter a name.');
+
+      $('#btnCreate').disabled = true;
+      $('#createResult').classList.remove('hidden', 'error');
+      $('#createResult').textContent = 'Creating passkey...';
+
+      try {
+        const credential = await navigator.credentials.create({
+          publicKey: {
+            rp: { name: 'GIWA Example', id: 'localhost' },
+            user: {
+              id: crypto.getRandomValues(new Uint8Array(32)),
+              name: name,
+              displayName: name,
+            },
+            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
+            authenticatorSelection: {
+              userVerification: 'required',
+              residentKey: 'preferred',
+            },
+            timeout: 60000,
+          },
+        });
+
+        credentialId = credential.id;
+
+        // Extract x||y from the SPKI public key (P-256: skip 26-byte header + 0x04 prefix)
+        const spki = credential.response.getPublicKey();
+        const spkiBytes = new Uint8Array(spki);
+        // uncompressed point: 0x04 || x(32) || y(32), SPKI offset = 26
+        const xy = spkiBytes.slice(27, 27 + 64); // skip 26-byte header + 0x04
+        const publicKey = bytesToHex(xy);
+
+        // Persist credential in localStorage for reuse after page refresh
+        localStorage.setItem('giwa_credential', JSON.stringify({ id: credential.id, publicKey }));
+
+        $('#createResult').textContent = `Credential ID: ${credential.id}\nPublic Key: ${publicKey}`;
+
+        // Send to server
+        const resp = await fetch('/api/credential', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: credential.id, publicKey }),
+        });
+        const data = await resp.json();
+
+        if (data.error) throw new Error(data.error);
+
+        $('#createResult').textContent += `\n\nSmart Account: ${data.address}`;
+        $('#step2').classList.remove('hidden');
+      } catch (err) {
+        $('#createResult').classList.add('error');
+        $('#createResult').textContent = `Error: ${err.message}`;
+      } finally {
+        $('#btnCreate').disabled = false;
+      }
+    });
+
+    // --- Step 2: Send Transaction ---
+    $('#btnSend').addEventListener('click', async () => {
+      const to = $('#toAddr').value.trim();
+      const value = $('#ethValue').value.trim();
+      if (!to) return alert('Please enter a recipient address.');
+
+      $('#btnSend').disabled = true;
+      $('#sendResult').classList.remove('hidden', 'error');
+      $('#sendResult').textContent = 'Sending transaction...';
+      $('#sendStatus').classList.remove('hidden');
+      $('#sendStatus').textContent = '';
+
+      try {
+        // Concurrently: /api/send request + /api/sign-request polling
+        const sendPromise = fetch('/api/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ to, value }),
+        });
+
+        // Poll for a pending sign request
+        const pollForSignRequest = async () => {
+          for (let i = 0; i < 120; i++) { // up to 60 seconds
+            await new Promise(r => setTimeout(r, 500));
+            const resp = await fetch('/api/sign-request');
+            const { pending } = await resp.json();
+            if (pending) return pending;
+          }
+          throw new Error('Timed out waiting for sign request');
+        };
+
+        $('#sendStatus').textContent = 'Waiting for sign request...';
+        const pendingRequest = await pollForSignRequest();
+
+        // The server tags each request with an id; echo it back so the response is
+        // matched to the request that is waiting for it. It must not be passed to
+        // navigator.credentials.get(), which only accepts WebAuthn options.
+        const { id: requestId, ...signOptions } = pendingRequest;
+
+        // Convert base64url -> ArrayBuffer
+        signOptions.publicKey.challenge = base64UrlToBuf(signOptions.publicKey.challenge);
+        if (signOptions.publicKey.allowCredentials) {
+          signOptions.publicKey.allowCredentials = signOptions.publicKey.allowCredentials.map(c => ({
+            ...c,
+            id: base64UrlToBuf(c.id),
+          }));
+        }
+
+        $('#sendStatus').textContent = 'Requesting passkey signature...';
+        const assertion = await navigator.credentials.get(signOptions);
+
+        // Serialize assertion and send to server
+        const serialized = {
+          requestId,
+          id: assertion.id,
+          rawId: bufToBase64Url(assertion.rawId),
+          type: assertion.type,
+          response: {
+            authenticatorData: bufToBase64Url(assertion.response.authenticatorData),
+            clientDataJSON: bufToBase64Url(assertion.response.clientDataJSON),
+            signature: bufToBase64Url(assertion.response.signature),
+            userHandle: assertion.response.userHandle
+              ? bufToBase64Url(assertion.response.userHandle)
+              : null,
+          },
+          authenticatorAttachment: assertion.authenticatorAttachment ?? null,
+        };
+
+        await fetch('/api/sign-response', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(serialized),
+        });
+        $('#sendStatus').textContent = 'Submitting UserOp and waiting for receipt...';
+
+        // Wait for /api/send response
+        const sendResp = await sendPromise;
+        const sendData = await sendResp.json();
+
+        if (sendData.error) throw new Error(sendData.error);
+
+        $('#sendResult').textContent = `txHash: ${sendData.txHash}`;
+        $('#sendStatus').textContent = '';
+
+        // Step 3
+        $('#step3').classList.remove('hidden');
+        $('#txResult').textContent = `Transaction Hash: ${sendData.txHash}`;
+      } catch (err) {
+        $('#sendResult').classList.add('error');
+        $('#sendResult').textContent = `Error: ${err.message}`;
+        $('#sendStatus').textContent = '';
+      } finally {
+        $('#btnSend').disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

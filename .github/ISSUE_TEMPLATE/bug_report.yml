@@ -1,0 +1,61 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        **Never paste a private key, a seed phrase, or an RPC URL that contains an API key.**
+        Security vulnerabilities go through [private reporting](https://github.com/giwa-io/giwa-yeonjang/security/advisories/new), not issues.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@giwa-io/cli"
+        - "@giwa-io/core"
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`giwa --version`, or the version of `@giwa-io/core` in your lockfile"
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, OS, and network
+      placeholder: "Node.js 22.11.0, macOS 15, GIWA Sepolia"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: The command or code you ran, and its full output. `--json` output helps.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: tx-hash
+    attributes:
+      label: Transaction hash (if any)
+      placeholder: "0x…"
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Steps to reproduce, a minimal example, or how often it happens.

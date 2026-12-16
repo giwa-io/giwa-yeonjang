@@ -1,0 +1,58 @@
+name: CI giwa-yeonjang
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  # Every PR, not only those targeting main: stacked PRs (each based on the
+  # previous one's branch) get CI too.
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Install pnpm
+        # Pin to the packageManager version. A bare `npm install -g pnpm` takes
+        # whatever is latest, so a pnpm major release would reach CI unannounced.
+        run: |
+          npm install -g pnpm@10.33.0
+      - name: Install dependencies
+        # --frozen-lockfile is pnpm's default when CI=true, but stating it keeps
+        # the guarantee from depending on an environment variable.
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Check documentation consistency
+        run: pnpm check:docs
+
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Install pnpm
+        run: |
+          npm install -g pnpm@10.33.0
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Test and Coverage Threshold Check
+        run: pnpm test:coverage
+

@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+# Any other .env variant (.env.production, .env.sepolia, ...) — the example
+# template is the one exception and stays tracked.
+.env.*
+!.env.example
+
+# Private keys — the docs recommend `--key @key.txt` to keep keys out of shell
+# history, which makes that filename likely to exist in a working tree.
+key.txt
+*key.txt
+*.key
+*.pem
+wallet.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local scratch
+temp/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Coverage
+coverage/
+
+# Turbo (if used later)
+.turbo/
+
