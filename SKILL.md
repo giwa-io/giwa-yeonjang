@@ -170,6 +170,10 @@ First, the `tx get` result itself must say `"inclusion": "sealed"` **and** `"sta
 
 ### Scenario 2: Diagnose Failed Transaction
 
+Without `--abi`, transaction queries try Blockscout, the standard ABI registry,
+then 4byte.directory. The 4byte fallback supports nested tuples and tuple arrays
+for calldata decoding; it does not supply return types or event definitions.
+
 **Step 1:** Get transaction details:
 
 ```bash
