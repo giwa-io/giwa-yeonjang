@@ -28,8 +28,9 @@ instead of opening a public issue.
 
 ## Development setup
 
-**Requirements:** Node.js 20 or newer (the repository pins `22.11.0` in `.node-version`) and
-[pnpm](https://pnpm.io/) 10 (`corepack enable` picks up the version in `package.json`).
+**Requirements:** the Node.js version pinned in `.node-version` (the minimum is listed under
+`engines` in `package.json`) and [pnpm](https://pnpm.io/) 10 (`corepack enable` picks up the
+version in `package.json`).
 
 ```bash
 git clone https://github.com/giwa-io/giwa-yeonjang.git
@@ -95,11 +96,7 @@ fix(core): keep TX_NOT_CONFIRMED when the receipt lookup is rate limited
 docs: clarify Dojang attester names
 ```
 
-**Commits must be signed.** `main` only accepts commits with a verified signature (GPG, SSH,
-or S/MIME), and a pull request with an unsigned commit cannot be merged as it is. See GitHub's
-guide to [signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits).
-If you cannot sign, say so in the PR — a maintainer can carry your change in a signed PR that
-credits you with `Co-authored-by`.
+You don't need to sign your commits.
 
 ## Pull requests
 
@@ -112,9 +109,18 @@ credits you with `Co-authored-by`.
 What to expect:
 
 - **Keep PRs small and focused** — one concern per PR is much faster to review.
-- A maintainer reviews every PR; CI must pass before merge.
+- A maintainer reviews every PR; CI must pass before it is accepted.
 - Maintainers may ask for changes, or take over small follow-ups to get it released.
-- Merged changes ship in the next release and are listed in [CHANGELOG.md](../CHANGELOG.md).
+
+### How an accepted PR gets released
+
+Pull requests are usually not merged into this repository directly. Maintainers apply an
+accepted change to the codebase that releases are built from, and it appears here with the
+next release:
+
+- Your PR stays open until that release is out.
+- You are credited in [CHANGELOG.md](../CHANGELOG.md) and as a co-author of the release commit.
+- The PR is then closed with a link to the release. GitHub shows it as *Closed*, not *Merged*.
 
 ## Reporting a bug
 
