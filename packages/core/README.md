@@ -734,6 +734,11 @@ Resolve a contract's ABI through a multi-source chain:
 2. Well-known ABI registry (ERC-20, ERC-721, ERC-1155 by function selector)
 3. 4byte.directory fallback (partial ABI from selector)
 
+The 4byte fallback parses tuple inputs, nested tuples, and tuple arrays, including
+swap parameters and batch-call structures. Invalid signatures are discarded.
+It supplies function inputs only; it does not establish return types, events, or
+payable behavior. Provide a verified ABI when those are needed.
+
 Returns `null` on failure (graceful degradation).
 
 ```typescript

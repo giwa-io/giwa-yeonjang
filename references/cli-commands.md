@@ -496,7 +496,11 @@ giwa [--json] tx get <hash> [flags]
 | `--preconf` | No | Use Flashblocks preconfirmations (or set `GIWA_PRECONF=1`). See [Flashblocks Preconfirmation](#flashblocks-preconfirmation) |
 | `--pretty` | No | Pretty-print JSON output (use with `--json`) |
 
-When no `--abi` is provided, ABI auto-resolution is enabled by default (fetches ABI from Blockscout).
+When no `--abi` is provided, ABI auto-resolution is enabled by default: Blockscout,
+then the standard ABI registry, then 4byte.directory. The 4byte fallback can decode
+tuple-based swap parameters and nested or array-based batch-call inputs. It
+provides function inputs only; use `--abi` for return types and event definitions
+that are unavailable from the earlier sources.
 
 **Example:**
 
