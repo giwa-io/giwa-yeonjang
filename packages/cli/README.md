@@ -503,6 +503,8 @@ This reads the private key from `key.txt`. Prefer file references over inline ke
 
 Errors are output with domain-prefixed codes. `GIWAError` instances include their structured code; other exceptions are wrapped as `CLI_UNKNOWN_ERROR`.
 
+With `--json`, unknown commands, unknown options and missing required arguments also return a `CLI_UNKNOWN_ERROR` JSON object on stdout and exit with status 1. Without `--json`, these diagnostics go to stderr.
+
 **JSON mode:**
 
 ```json

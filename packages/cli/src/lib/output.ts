@@ -1,6 +1,19 @@
+import type { Command } from 'commander';
 import { GIWAError } from '@giwa-io/core';
 import { bigintReplacer } from './json';
 import { escapeJsonControlChars, sanitizeForTerminal } from './sanitize';
+
+/** Commander handles argument errors before the action and its error wrapper run. */
+export function configureParseErrors(command: Command): void {
+  command.configureOutput({
+    outputError(message, write) {
+      if (command.optsWithGlobals().json) printError(new Error(message.trimEnd()), true);
+      else write(message);
+    },
+  });
+  // addCommand accepts independently constructed commands with their own output settings.
+  for (const child of command.commands) configureParseErrors(child);
+}
 
 /**
  * Serialise a value as the CLI's `--json` payload and write it to stdout.
