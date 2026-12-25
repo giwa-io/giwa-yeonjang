@@ -10,7 +10,7 @@
  */
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -215,6 +215,11 @@ function checkCoreRuntimeDependencies() {
   }
 }
 
+// Markdown paths use forward slashes even on Windows.
+function linkPath(doc, filePart) {
+  return filePart ? posix.join(posix.dirname(doc), filePart) : doc;
+}
+
 // ── Check 2: relative links point at files that exist ──
 //
 // The Documentation sitemap is a table of links. A renamed or deleted target
@@ -229,7 +234,7 @@ function checkRelativeLinks() {
       const [filePart] = target.split('#');
       if (!filePart) continue;
 
-      if (!existsSync(join(ROOT, filePart))) {
+      if (!existsSync(join(ROOT, linkPath(doc, filePart)))) {
         fail(`${doc}: link target "${target}" does not exist.`);
       }
     }
@@ -262,7 +267,7 @@ function checkAnchors() {
       if (!anchor) continue;
 
       // Same-document link ("#architecture") vs cross-file ("other.md#dojang").
-      const targetDoc = filePart ? filePart : doc;
+      const targetDoc = linkPath(doc, filePart);
 
       // Missing files are reported by checkRelativeLinks; don't double-report.
       if (!existsSync(join(ROOT, targetDoc))) continue;
