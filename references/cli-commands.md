@@ -4,6 +4,8 @@ GIWA CLI (`giwa`) is the command-line toolkit for GIWA Chain (Ethereum L2, OP St
 
 ## Global Options
 
+With `--json`, unknown commands, unknown options and missing required arguments also return a `CLI_UNKNOWN_ERROR` JSON object on stdout and exit with status 1. Without `--json`, these diagnostics go to stderr.
+
 | Flag | Description |
 |------|-------------|
 | `--json` | Output as structured JSON. **Must be placed BEFORE the subcommand name** (e.g., `giwa --json account create`, NOT `giwa account create --json`). Success: `{ "ok": true, "result": ... }`. Error: `{ "ok": false, "error": { "code": "...", "message": "..." } }`. |
