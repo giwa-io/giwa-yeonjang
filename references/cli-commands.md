@@ -225,6 +225,8 @@ giwa --json balance 0x70997970C51812dc3A010C7d01b50e0d17dc79C8 --token 0xA0b8699
 
 ### `token info`
 
+Search results pad the name or symbol column rather than printing a partial Unicode surrogate pair at the cutoff.
+
 Get token metadata by address or name.
 
 ```
