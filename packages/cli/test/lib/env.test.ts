@@ -66,7 +66,7 @@ describe('fileCoerce', () => {
       message = (err as Error).message;
     }
 
-    expect(message).toContain('~/');
+    expect(message).toContain(join('~', `.giwa-env-test-${process.pid}`, 'nope.txt'));
     expect(message).not.toContain(home);
     expect(message).toContain('nope.txt');
   });
