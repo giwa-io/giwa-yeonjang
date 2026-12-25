@@ -51,7 +51,7 @@ GIWA RPC nodes return a receipt as soon as a transaction is preconfirmed, so a w
 | `giwa account import` | Import existing account | No |
 | `giwa balance <addr>` | Check ETH balance | No |
 | `giwa balance <addr> --token <t>` | Check token balance | No |
-| `giwa token info <token>` | Get token metadata | No |
+| `giwa token info <token>` | Get token metadata (table truncation preserves surrogate pairs) | No |
 | `giwa transfer eth` | Send ETH | Key |
 | `giwa transfer erc20` | Send ERC-20 tokens | Key |
 | `giwa contract read` | Read contract (view) | No |
