@@ -245,6 +245,11 @@ console.log(info.formattedTotalSupply);  // "1000000.0"
 
 #### `searchTokens(client, params): Promise<TokenSearchResult[]>`
 
+Search follows the explorer's pagination, up to ten pages, and removes duplicate
+addresses across page boundaries. Invalid pages, repeated cursors, later-page
+failures or a page limit reached with more results raise `TOKEN_SEARCH_FAILED`;
+partial results are never reported as a complete search.
+
 Search tokens by name or symbol via Blockscout.
 
 ```typescript
