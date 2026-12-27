@@ -120,6 +120,7 @@ export {
   getVerifiedBalance,
   isVerifiedCode,
   listAttestations,
+  getBalanceAttestationKey,
   getAttestation,
   listDojangAttesters,
   attestVerifiedAddress,

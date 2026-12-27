@@ -32,7 +32,7 @@ export interface IsVerifiedCodeParams {
 export interface ListAttestationsParams {
   schemaUid: Hex; // EAS schema UID (bytes32)
   attester: Address;
-  key?: Hex; // optional bytes32 key for filtered lookup
+  key?: Hex; // exact bytes32 bucket; defaults to zero (keyless), never a wildcard
   attestationIndexerAddress?: Address;
 }
 

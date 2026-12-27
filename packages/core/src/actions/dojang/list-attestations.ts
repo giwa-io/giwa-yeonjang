@@ -11,8 +11,9 @@ import { GIWAErrorCode } from '../../errors/types';
  * List attestation UIDs by schema and attester, optionally filtered by key.
  *
  * Uses the AttestationIndexer contract's getAttestationUids function.
- * When no key is provided, defaults to zero bytes32 (returns all attestations
- * for the schema+attester pair).
+ * When no key is provided, queries only the zero bytes32 bucket (keyless
+ * attestations). Balance and BalanceRoot use getBalanceAttestationKey instead.
+ * The index is historical: returned UIDs may have expired or been revoked.
  *
  * @param client - Read-only GIWA client
  * @param params - Schema UID, attester address, optional key filter
