@@ -10,6 +10,7 @@ import { parseTokenDecimals } from '../../resources/token-decimals';
 
 /** Per-request deadline for explorer lookups. See the fetch call for rationale. */
 const EXPLORER_TIMEOUT_MS = 8_000;
+const MAX_SEARCH_PAGES = 10;
 
 
 interface BlockscoutTokenItem {
@@ -58,25 +59,58 @@ export async function searchTokens(
     });
   }
 
-  let data: { items: BlockscoutTokenItem[] };
-
+  const items: BlockscoutTokenItem[] = [];
+  const seen = new Set<string>();
+  let cursor: Record<string, string | number | boolean> = {};
   try {
-    const response = await fetch(
-      `${explorerUrl}/tokens?q=${encodeURIComponent(params.query)}&type=ERC-20`,
-      // Without a deadline an unresponsive explorer stalls the caller for Node's
-      // 300s default. A token search is interactive; failing fast is better.
-      { signal: AbortSignal.timeout(EXPLORER_TIMEOUT_MS) },
-    );
-
-    if (!response.ok) {
-      throw new GIWAError({
-        code: GIWAErrorCode.TOKEN_SEARCH_FAILED,
-        message: `Blockscout API returned ${response.status}.`,
-        details: { reason: 'api error', status: response.status },
+    for (let page = 0; page < MAX_SEARCH_PAGES; page += 1) {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(cursor)) query.set(key, String(value));
+      // A cursor cannot replace the user's search or the ERC-20 filter.
+      query.set('q', params.query);
+      query.set('type', 'ERC-20');
+      const response = await fetch(`${explorerUrl}/tokens?${query}`, {
+        signal: AbortSignal.timeout(EXPLORER_TIMEOUT_MS),
       });
+      if (!response.ok) {
+        throw new GIWAError({
+          code: GIWAErrorCode.TOKEN_SEARCH_FAILED,
+          message: `Blockscout API returned ${response.status}.`,
+          details: { reason: 'api error', status: response.status },
+        });
+      }
+      const data: unknown = await response.json();
+      if (!data || typeof data !== 'object' || !Array.isArray((data as { items?: unknown }).items)) {
+        throw new GIWAError({
+          code: GIWAErrorCode.TOKEN_SEARCH_FAILED,
+          message: 'Blockscout returned an invalid token search page.',
+          details: { reason: 'invalid response', page: page + 1 },
+        });
+      }
+      items.push(...(data as { items: BlockscoutTokenItem[] }).items);
+      const next = (data as { next_page_params?: unknown }).next_page_params;
+      // Older explorers omit the cursor on their only page.
+      if (next === null || next === undefined) break;
+      if (typeof next !== 'object' || Array.isArray(next) || Object.keys(next).length === 0
+        || !Object.values(next).every((v) => typeof v === 'string' || typeof v === 'boolean'
+          || (typeof v === 'number' && Number.isFinite(v)))) {
+        throw new GIWAError({
+          code: GIWAErrorCode.TOKEN_SEARCH_FAILED,
+          message: 'Blockscout returned an invalid token search cursor.',
+          details: { reason: 'invalid cursor' },
+        });
+      }
+      cursor = next as typeof cursor;
+      const fingerprint = JSON.stringify(Object.entries(cursor).sort(([a], [b]) => a.localeCompare(b)));
+      if (seen.has(fingerprint) || page + 1 === MAX_SEARCH_PAGES) {
+        throw new GIWAError({
+          code: GIWAErrorCode.TOKEN_SEARCH_FAILED,
+          message: 'Token search pagination did not complete; refusing to return partial results.',
+          details: { reason: seen.has(fingerprint) ? 'repeated cursor' : 'page limit', maxPages: MAX_SEARCH_PAGES },
+        });
+      }
+      seen.add(fingerprint);
     }
-
-    data = await response.json() as { items: BlockscoutTokenItem[] };
   } catch (error) {
     if (error instanceof GIWAError) throw error;
     throw new GIWAError({
@@ -87,7 +121,8 @@ export async function searchTokens(
     });
   }
 
-  return (data.items ?? []).map((item, index) => {
+  // An indexer may repeat a boundary item between pages. Keep its first occurrence.
+  const results = items.map((item, index) => {
     try {
       // `decimals` arrives as a JSON string, so neither the on-chain uint8 ceiling
       // nor numeric parsing can be assumed. parseTokenDecimals requires the whole
@@ -118,5 +153,11 @@ export async function searchTokens(
         details: { reason: 'normalization error', itemIndex: index },
       });
     }
+  });
+  const addresses = new Set<Address>();
+  return results.filter((item) => {
+    if (addresses.has(item.address)) return false;
+    addresses.add(item.address);
+    return true;
   });
 }

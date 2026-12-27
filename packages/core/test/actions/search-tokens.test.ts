@@ -191,13 +191,12 @@ describe('searchTokens', () => {
     }
   });
 
-  it('should handle items being undefined', async () => {
+  it('rejects a missing items array instead of reporting no matches', async () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
       json: async () => ({}),
     });
-    const results = await searchTokens(createMockClient(), { query: 'test' });
-    expect(results).toEqual([]);
+    await expect(searchTokens(createMockClient(), { query: 'test' })).rejects.toMatchObject({ code: GIWAErrorCode.TOKEN_SEARCH_FAILED });
   });
 
   it('should throw TOKEN_SEARCH_FAILED when item normalization fails (invalid address)', async () => {
