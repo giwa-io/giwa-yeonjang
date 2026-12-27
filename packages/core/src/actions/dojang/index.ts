@@ -11,6 +11,8 @@ export { listDojangAttesters } from './list-attesters';
 export { attestVerifiedAddress, attestVerifiedBalance, attestVerifiedCode } from './attest';
 export { revokeVerifiedAddress } from './revoke';
 
+export { getBalanceAttestationKey } from './balance-key';
+
 // Utilities
 export { toCoinType, toTicker, computeCodeHash, canonicalizeDomain } from './coin-type';
 

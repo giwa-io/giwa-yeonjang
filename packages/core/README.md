@@ -563,7 +563,11 @@ const verified = await isVerifiedCode(readClient, {
 
 #### `listAttestations(client, params): Promise<Hex[]>`
 
-List attestation UIDs from the `AttestationIndexer` for a schema + attester.
+List historical attestation UIDs from one `AttestationIndexer` key bucket for a
+schema + attester. An omitted `key` selects only the zero-key bucket, not all
+keys. Balance and BalanceRoot records use the coin/snapshot key below.
+Returned UIDs are historical; fetch and validate the records before treating
+any as currently verified.
 
 ```typescript
 import { listAttestations } from '@giwa-io/core';
@@ -571,7 +575,7 @@ import { listAttestations } from '@giwa-io/core';
 const uids = await listAttestations(readClient, {
   schemaUid: '0x...',   // EAS schema UID (bytes32)
   attester: '0x568C...',
-  // key: '0x...',      // optional bytes32 filter key
+  // key: '0x...',      // exact bucket, default zero for keyless schemas
 });
 ```
 
@@ -581,8 +585,29 @@ const uids = await listAttestations(readClient, {
 |-------|------|-------------|
 | `schemaUid` | `Hex` | EAS schema UID (bytes32) |
 | `attester` | `Address` | Attester address |
-| `key` | `Hex` | Optional bytes32 key for filtered lookup |
+| `key` | `Hex` | Exact bytes32 bucket; omitted selects only keyless attestations |
 | `attestationIndexerAddress` | `Address` | Optional AttestationIndexer address override |
+
+#### `getBalanceAttestationKey(coinType, snapshotAt): Hex`
+
+Compute the exact index key used by the Balance and BalanceRoot resolvers.
+`coinType` accepts a ticker or raw uint256 bigint; `snapshotAt` is a uint64 bigint.
+Invalid ranges raise `DOJANG_INVALID_PARAMS`; invalid tickers raise
+`DOJANG_INVALID_COIN_TYPE`.
+
+```typescript
+import { getBalanceAttestationKey, listAttestations } from '@giwa-io/core';
+
+const uids = await listAttestations(readClient, {
+  schemaUid: balanceSchemaUid, // the EAS schema UID, not the Dojang schema ID
+  attester: attesterAddress,
+  key: getBalanceAttestationKey('ETH', 1700000000n),
+});
+```
+
+The key is `keccak256(abi.encode(uint256 coinType, uint64 snapshotAt))`.
+A listing across all snapshots requires discovering keys from indexed events;
+the contract provides no wildcard key.
 
 #### `getAttestation(client, params): Promise<Attestation>`
 
