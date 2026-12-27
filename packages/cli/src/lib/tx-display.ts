@@ -227,8 +227,15 @@ function printDecodedCall(decodedCall: DecodedCall): void {
 
   if (!decodedCall.args || decodedCall.args.length === 0) return;
 
-  // Special rendering for EntryPoint handleOps
-  if (decodedCall.functionName === 'handleOps' && Array.isArray(decodedCall.args[0])) {
+  // 4byte signatures have no component names, so tuple ops decode as arrays.
+  // Keep those values visible through the generic args renderer below.
+  if (
+    decodedCall.functionName === 'handleOps'
+    && Array.isArray(decodedCall.args[0])
+    && decodedCall.args[0].every(
+      (op) => typeof op === 'object' && op !== null && 'sender' in op,
+    )
+  ) {
     const ops = decodedCall.args[0] as Record<string, unknown>[];
     const beneficiary = decodedCall.args[1] as string | undefined;
     console.log(`  user ops:         ${ops.length}`);
