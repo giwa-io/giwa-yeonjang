@@ -1,4 +1,4 @@
-import type { DojangAttesterInfo } from '@giwa-io/core';
+import { canonicalizeDomain, type DojangAttesterInfo } from '@giwa-io/core';
 
 /**
  * Human-readable printers for the `giwa dojang` read commands.
@@ -61,7 +61,7 @@ export function printCodeResult({
   verified: boolean;
 }): void {
   console.log(`codeHash: ${codeHash}`);
-  console.log(`domain: ${domain}`);
+  console.log(`domain: ${canonicalizeDomain(domain)}`);
   console.log(`attester: ${attester}`);
   console.log(`verified: ${verified}`);
 }
