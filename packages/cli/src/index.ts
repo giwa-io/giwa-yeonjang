@@ -8,7 +8,7 @@ import { balanceCommand } from './commands/balance';
 import { tokenCommand } from './commands/token';
 import { fundCommand } from './commands/fund';
 import { dojangCommand } from './commands/dojang';
-import { printError } from './lib/output';
+import { configureParseErrors, printError } from './lib/output';
 import { CLI_VERSION } from './lib/version';
 
 const program = new Command()
@@ -25,6 +25,7 @@ program.addCommand(balanceCommand);
 program.addCommand(tokenCommand);
 program.addCommand(fundCommand);
 program.addCommand(dojangCommand);
+configureParseErrors(program);
 
 await program.parseAsync(process.argv).catch((err) => {
   printError(err, process.argv.includes('--json'));
