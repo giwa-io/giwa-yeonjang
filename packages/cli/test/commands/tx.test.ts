@@ -268,7 +268,16 @@ describe('tx get (--pretty JSON)', () => {
     vi.mocked(getTransaction).mockResolvedValueOnce(MOCK_TX_INFO);
 
     const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    await createProgram().parseAsync(['node', 'giwa', '--json', 'tx', 'get', MOCK_TX_HASH, '--pretty']);
+    const program = createProgram().exitOverride();
+    const tx = program.commands.find(cmd => cmd.name() === 'tx')!;
+    const get = tx.commands.find(cmd => cmd.name() === 'get')!;
+    const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    get.outputHelp();
+    const help = stdout.mock.calls.map(([chunk]) => chunk).join('');
+    stdout.mockRestore();
+    const example = help.split('\n').find(line => line.includes('--pretty') && line.includes('$ giwa'))!;
+    const args = example.trim().split(/\s+/).slice(2).map(arg => arg === '0xabc123...' ? MOCK_TX_HASH : arg);
+    await program.parseAsync(args, { from: 'user' });
 
     const raw = spy.mock.calls[0][0] as string;
     expect(raw).toContain('\n');

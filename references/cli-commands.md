@@ -494,7 +494,7 @@ giwa [--json] tx get <hash> [flags]
 | `--abi <json>` | No | ABI JSON string for calldata/log decoding |
 | `--rpc <url>` | No | Custom RPC URL (or set `GIWA_RPC_URL`) |
 | `--preconf` | No | Use Flashblocks preconfirmations (or set `GIWA_PRECONF=1`). See [Flashblocks Preconfirmation](#flashblocks-preconfirmation) |
-| `--pretty` | No | Pretty-print JSON output (use with `--json`) |
+| `--pretty` | No | Pretty-print JSON output (place `--pretty` after the hash and `--json` before `tx`) |
 
 When no `--abi` is provided, ABI auto-resolution is enabled by default (fetches ABI from Blockscout).
 
@@ -575,7 +575,7 @@ giwa [--json] tx diagnose <hash> [flags]
 | `--abi <json>` | No | ABI JSON string for detailed error decoding |
 | `--rpc <url>` | No | Custom RPC URL (or set `GIWA_RPC_URL`) |
 | `--preconf` | No | Use Flashblocks preconfirmations (or set `GIWA_PRECONF=1`). See [Flashblocks Preconfirmation](#flashblocks-preconfirmation) |
-| `--pretty` | No | Pretty-print JSON output (use with `--json`) |
+| `--pretty` | No | Pretty-print JSON output (place `--pretty` after the hash and `--json` before `tx`) |
 
 **Cost and trace fields:**
 
