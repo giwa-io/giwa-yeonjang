@@ -116,7 +116,8 @@ function printTrace(trace: TraceCall[] | null, unavailable: TraceUnavailableReas
     console.log(`${indent}${typeLabel}${call.to ?? '(contract creation)'}  (gas: ${call.gasUsed.toString()})`);
     if (call.error) {
       console.log(`${indent}  ↩ revert: ${sanitizeForTerminal(call.error)}`);
-    } else if (call.revertReason) {
+    }
+    if (call.revertReason && call.revertReason !== call.error) {
       console.log(`${indent}  ↩ ${sanitizeForTerminal(call.revertReason)}`);
     }
   }
