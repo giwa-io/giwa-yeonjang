@@ -1,5 +1,7 @@
 import { BaseError, ContractFunctionRevertedError } from 'viem';
 
+import { causeChain } from '../../errors/cause-chain';
+
 /**
  * Turn a DojangScroll revert into a sentence a caller can act on.
  *
@@ -20,8 +22,8 @@ export function describeDojangRevert(
   { zeroUid = 'An attestation this lookup needs does not exist (zero UID).' }: { zeroUid?: string } = {},
 ): string | null {
   if (!(error instanceof BaseError)) return null;
-  const reverted = error.walk((e) => e instanceof ContractFunctionRevertedError);
-  if (!(reverted instanceof ContractFunctionRevertedError) || !reverted.data) return null;
+  const reverted = causeChain(error).find((e) => e instanceof ContractFunctionRevertedError);
+  if (!reverted?.data) return null;
 
   const args = (reverted.data.args ?? []) as readonly unknown[];
   const arg = (i: number) => String(args[i]);
