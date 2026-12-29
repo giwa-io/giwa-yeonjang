@@ -24,6 +24,10 @@ test('nested docs resolve links and headings relative to the source file', (t) =
   const valid = check();
   assert.equal(valid.status, 0, valid.stderr);
 
+  put('packages/core/README.md', '[Overview](/README.md#architecture)');
+  const rootRelative = check();
+  assert.equal(rootRelative.status, 0, rootRelative.stderr);
+
   // README.md exists at both levels, but only the root has this heading.
   put('packages/core/README.md', '[Overview](README.md#architecture)');
   const broken = check();

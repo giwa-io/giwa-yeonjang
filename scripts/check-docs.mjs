@@ -217,6 +217,7 @@ function checkCoreRuntimeDependencies() {
 
 // Markdown paths use forward slashes even on Windows.
 function linkPath(doc, filePart) {
+  if (filePart.startsWith('/')) return posix.normalize(filePart).slice(1);
   return filePart ? posix.join(posix.dirname(doc), filePart) : doc;
 }
 
