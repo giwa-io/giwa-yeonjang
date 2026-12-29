@@ -56,7 +56,7 @@ GIWA RPC nodes return a receipt as soon as a transaction is preconfirmed, so a w
 | `giwa transfer erc20` | Send ERC-20 tokens | Key |
 | `giwa contract read` | Read contract (view) | No |
 | `giwa contract write` | Write to contract | Key |
-| `giwa tx get <hash>` | Query transaction | No |
+| `giwa tx get <hash>` | Query transaction (`giwa --json tx get <hash> --pretty` for indented JSON) | No |
 | `giwa tx diagnose <hash>` | Diagnose failed TX | No |
 | `giwa fund request` | Request funds from human wallet | Key |
 | `giwa fund policy` | View a funding policy | No |
