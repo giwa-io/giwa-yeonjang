@@ -499,8 +499,8 @@ giwa [--json] tx get <hash> [flags]
 When no `--abi` is provided, ABI auto-resolution is enabled by default: Blockscout,
 then the standard ABI registry, then 4byte.directory. The 4byte fallback can decode
 tuple-based swap parameters and nested or array-based batch-call inputs. It
-provides function inputs only; use `--abi` for return types and event definitions
-that are unavailable from the earlier sources.
+provides function inputs only; use `--abi` for return types, event definitions,
+and custom errors that are unavailable from the earlier sources.
 
 **Example:**
 

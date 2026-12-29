@@ -7,6 +7,8 @@ import { createMockGIWAClient } from '../../../core/test/helpers/mock-transport'
 import { printTransactionInfo } from '../../src/lib/tx-display';
 
 const TX_HASH = `0x${'aa'.repeat(32)}` as Hash;
+const TX_FROM = '0x3333333333333333333333333333333333333333';
+const TX_TO = '0x4444444444444444444444444444444444444444';
 const SENDER = '0x1111111111111111111111111111111111111111';
 const BENEFICIARY = '0x2222222222222222222222222222222222222222';
 const CALL_DATA = '0xdeadbeefcafebabe';
@@ -52,7 +54,7 @@ describe('handleOps ABI resolution and display', () => {
     // and explorer responses are in memory; no wallet or live network is used.
     const client = createMockGIWAClient({
       eth_getTransactionByHash: () => ({
-        hash: TX_HASH, from: SENDER, to: BENEFICIARY,
+        hash: TX_HASH, from: TX_FROM, to: TX_TO,
         blockHash: null, blockNumber: null, transactionIndex: null,
         value: '0x0', gas: '0x5208', gasPrice: '0x1',
         input: INPUT, nonce: '0x0', type: '0x0',

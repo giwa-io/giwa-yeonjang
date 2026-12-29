@@ -736,8 +736,8 @@ Resolve a contract's ABI through a multi-source chain:
 
 The 4byte fallback parses tuple inputs, nested tuples, and tuple arrays, including
 swap parameters and batch-call structures. Invalid signatures are discarded.
-It supplies function inputs only; it does not establish return types, events, or
-payable behavior. Provide a verified ABI when those are needed.
+It supplies function inputs only; it does not establish return types, events,
+custom errors, or payable behavior. Provide a verified ABI when those are needed.
 
 Returns `null` on failure (graceful degradation).
 
