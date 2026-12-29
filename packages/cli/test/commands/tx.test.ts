@@ -281,7 +281,7 @@ describe('tx get (--pretty JSON)', () => {
 describe('tx get (status display)', () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it('shows ❌ reverted for reverted status', async () => {
+  it('shows the attempted value but no ETH transfer for a reverted transaction', async () => {
     const { getTransaction } = await import('@giwa-io/core');
     vi.mocked(getTransaction).mockResolvedValueOnce({ ...MOCK_TX_INFO, status: 'reverted' as const });
 
@@ -290,6 +290,8 @@ describe('tx get (status display)', () => {
 
     const output = spy.mock.calls.map((c) => c[0] as string).join('\n');
     expect(output).toContain('❌ reverted');
+    expect(output).toMatch(/value:\s+1\.0 ETH/);
+    expect(output).not.toContain('💸 Transfers');
   });
 
   it('shows ⏳ pending for pending status', async () => {
