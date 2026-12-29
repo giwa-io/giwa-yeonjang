@@ -181,6 +181,23 @@ describe('token info command', () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
+  it('shows TOKEN_SEARCH_FAILED in JSON mode for no matches', async () => {
+    const { searchTokens } = await import('@giwa-io/core');
+    vi.mocked(searchTokens).mockResolvedValueOnce([]);
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+
+    await createProgram().parseAsync([
+      'node', 'giwa', '--json', 'token', 'info', 'nonexistent',
+    ]);
+
+    const out = JSON.parse(spy.mock.calls[0][0] as string);
+    expect(out.ok).toBe(false);
+    expect(out.error.code).toBe('TOKEN_SEARCH_FAILED');
+    expect(out.error.message).toBe('No tokens found matching "nonexistent".');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
   it('shows TOKEN_SEARCH_FAILED in JSON mode for multiple matches', async () => {
     const { searchTokens } = await import('@giwa-io/core');
     vi.mocked(searchTokens).mockResolvedValueOnce([
