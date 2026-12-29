@@ -171,6 +171,8 @@ giwa transfer erc20 --token 0xA0b8...eB48 --to 0x7099...79C8 --amount 1000000 --
 
 Read a contract value (view/pure function call).
 
+In human mode, named tuples display as JSON objects with BigInt values as decimal strings.
+
 ```
 giwa [--json] contract read <address> <signature> [args...] [flags]
 ```
