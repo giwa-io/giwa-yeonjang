@@ -446,6 +446,15 @@ describe('tx diagnose (trace unavailable and operator fee)', () => {
     return spy.mock.calls.map((c) => c[0] as string).join('\n');
   }
 
+  it('shows the nested revert reason alongside the generic trace error', async () => {
+    const [root, child] = MOCK_REVERTED_DIAGNOSIS.diagnosis.trace;
+    const output = await render({
+      trace: [root, { ...child, error: 'execution reverted', revertReason: 'Allowance exceeded' }],
+    });
+    expect(output).toContain('revert: execution reverted');
+    expect(output).toContain('Allowance exceeded');
+  });
+
   it('tells the user to retry when the trace was rate limited', async () => {
     const output = await render({ trace: null, traceUnavailableReason: 'rate-limited' });
     expect(output).toContain('Execution Trace');
