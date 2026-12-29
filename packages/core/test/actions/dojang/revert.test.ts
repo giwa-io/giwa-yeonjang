@@ -13,6 +13,13 @@ function reverted(abi: Abi, data: `0x${string}`) {
 }
 
 describe('describeDojangRevert', () => {
+  it('falls back to the original query error when provider causes form a cycle', () => {
+    const provider = new Error('provider unavailable');
+    const query = new BaseError('query failed', { cause: provider });
+    provider.cause = query;
+    expect(describeDojangRevert(query)).toBeNull();
+  });
+
   it('explains NotVerifiedAddress', () => {
     const data = encodeErrorResult({ abi: dojangScrollAbi, errorName: 'NotVerifiedAddress', args: [ADDR] });
     expect(describeDojangRevert(reverted(dojangScrollAbi, data))).toBe(`${ADDR} has no verified-address Dojang.`);
