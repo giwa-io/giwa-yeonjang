@@ -321,6 +321,23 @@ describe('listDojangAttesters', () => {
     expect(fetchMock).toHaveBeenCalledWith(`${EXPLORER}/addresses/${ADDRS.dojangAttesterBook}/logs?block_number=29&index=3&items_count=50`, expect.anything());
   });
 
+  it('lists the latest registration first when a block spans explorer pages', async () => {
+    const otherId = ('0x' + 'b7'.repeat(32)) as Hex;
+    vi.stubGlobal('fetch', explorer({}, {
+      [BOOK]: {
+        items: [log(20, [T.registered, otherId, topicOf(FAUCET)], 8)],
+        next_page_params: { block_number: 20, index: 8 },
+      },
+      [`${BOOK}?block_number=20&index=8`]: {
+        items: [log(20, [T.registered, UNNAMED_ID, topicOf(UNNAMED)], 3)],
+        next_page_params: null,
+      },
+    }));
+
+    const list = await listDojangAttesters(chainWith({ [UNNAMED_ID]: UNNAMED, [otherId]: FAUCET }));
+    expect(list.map((a) => a.attesterId)).toEqual([otherId, UNNAMED_ID]);
+  });
+
   it('orders active attesters by most recent registration when neither is named', async () => {
     const OTHER_ID = ('0x' + 'b7'.repeat(32)) as Hex;
     const OTHER = '0x14778aabe7A22D06d8396a855db8C3923c2c0AB5';

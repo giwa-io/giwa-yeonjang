@@ -286,11 +286,12 @@ export async function listDojangAttesters(client: GIWAReadClient): Promise<Dojan
       ...resolverEntries.map(([, address]) => fetchLogs(explorerUrl, address)),
     ]);
 
-    // Latest registration per attester ID.
+    // Visit newest first so each ID keeps its latest position, even within a block.
     const registrations = new Map<Hex, ExplorerLog>();
-    for (const log of bookLogs) {
+    for (const log of bookLogs.reverse()) {
       if (log.topics[0] === TOPIC.registered && log.topics[1]) {
-        registrations.set(log.topics[1].toLowerCase() as Hex, log);
+        const id = log.topics[1].toLowerCase() as Hex;
+        if (!registrations.has(id)) registrations.set(id, log);
       }
     }
 
@@ -348,11 +349,10 @@ export async function listDojangAttesters(client: GIWAReadClient): Promise<Dojan
       };
     });
 
-    // Active first, named first, then most recently registered.
+    // Stable sort preserves registration order within each group.
     return attesters.sort((a, b) =>
       Number(b.address !== null) - Number(a.address !== null)
-      || Number(b.name !== null) - Number(a.name !== null)
-      || (a.registeredAtBlock === b.registeredAtBlock ? 0 : a.registeredAtBlock < b.registeredAtBlock ? 1 : -1));
+      || Number(b.name !== null) - Number(a.name !== null));
   } catch (error) {
     if (error instanceof GIWAError) throw error;
     throw new GIWAError({
