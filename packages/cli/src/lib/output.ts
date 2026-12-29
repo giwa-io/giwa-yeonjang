@@ -5,7 +5,14 @@ import { escapeJsonControlChars, sanitizeForTerminal } from './sanitize';
 
 /** Commander handles argument errors before the action and its error wrapper run. */
 export function configureParseErrors(command: Command): void {
+  const { writeErr } = command.configureOutput();
   command.configureOutput({
+    // Missing subcommands trigger implicit help on stderr, bypassing outputError.
+    // Explicit --help goes through writeOut instead.
+    writeErr(message) {
+      if (command.optsWithGlobals().json) printError(new Error('error: missing subcommand'), true);
+      else writeErr?.(message);
+    },
     outputError(message, write) {
       if (command.optsWithGlobals().json) printError(new Error(message.trimEnd()), true);
       else write(message);

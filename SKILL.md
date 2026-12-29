@@ -89,7 +89,7 @@ Errors carry a domain-prefixed code: `ACCOUNT_`, `CLIENT_`, `TRANSFER_`, `CONTRA
 
 Non-GIWAError exceptions are wrapped as `CLI_UNKNOWN_ERROR`.
 
-With `--json`, unknown commands, unknown options and missing required arguments also return a `CLI_UNKNOWN_ERROR` JSON object on stdout and exit with status 1. Without `--json`, these diagnostics go to stderr.
+With `--json`, unknown commands, unknown options, missing subcommands and missing required arguments also return a `CLI_UNKNOWN_ERROR` JSON object on stdout and exit with status 1. Without `--json`, these diagnostics go to stderr.
 
 After a write command has sent its transaction from a private key (EOA), it reports a failure only from the sealed result (`TRANSFER_FAILED`, `CONTRACT_WRITE_FAILED`, … with `details.hash`). When the outcome is unknown it returns `TX_NOT_CONFIRMED` instead — see the safety rule above: do not retry it. After a speed-up, `hash` in the result is the transaction that ran.
 
