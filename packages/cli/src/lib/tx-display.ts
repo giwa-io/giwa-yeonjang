@@ -126,8 +126,8 @@ interface TransferSummary {
 function extractTransfers(info: TransactionInfo): TransferSummary[] {
   const transfers: TransferSummary[] = [];
 
-  // Native ETH transfer
-  if (info.valueWei > 0n && info.from && info.to) {
+  // A revert rolls back the ETH transfer, but the transaction still carries its value.
+  if (info.status !== 'reverted' && info.valueWei > 0n && info.from && info.to) {
     transfers.push({
       type: 'eth',
       from: info.from,
