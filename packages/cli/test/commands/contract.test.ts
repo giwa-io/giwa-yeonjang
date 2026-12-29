@@ -99,6 +99,19 @@ describe('contract read', () => {
     );
   });
 
+  it('shows named tuple fields and exact integers in human mode', async () => {
+    const core = await import('@giwa-io/core');
+    vi.mocked(core.readContract).mockResolvedValueOnce({ amount: 9007199254740993n, active: false });
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await createProgram().parseAsync([
+      'node', 'giwa', 'contract', 'read',
+      '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+      'position() view returns ((uint256 amount, bool active))',
+    ]);
+
+    expect(spy).toHaveBeenCalledWith('{"amount":"9007199254740993","active":false}');
+  });
+
   it('outputs single value directly in human mode', async () => {
     const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
     await createProgram().parseAsync([

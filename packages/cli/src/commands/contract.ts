@@ -42,6 +42,12 @@ export function parseCliArgs(args: string[]): unknown[] {
 
 // ── read subcommand ─────────────────────────────────────────────────────────
 
+function formatReadValue(value: unknown): string {
+  return value !== null && typeof value === 'object'
+    ? JSON.stringify(value, bigintReplacer)
+    : String(value);
+}
+
 contractCommand
   .command('read <address> <signature> [args...]')
   .description('Read a contract value (view/pure call)')
@@ -111,10 +117,10 @@ Examples:
       } else {
         if (Array.isArray(result)) {
           result.forEach((val, i) => {
-            console.log(`[${i}]: ${String(val)}`);
+            console.log(`[${i}]: ${formatReadValue(val)}`);
           });
         } else {
-          console.log(String(result));
+          console.log(formatReadValue(result));
         }
       }
     }, { json });
