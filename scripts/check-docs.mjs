@@ -292,8 +292,9 @@ function checkPackagesTable() {
 
   const packages = workspacePackages();
 
+  const listed = new Set(section.match(/@[\w.-]+\/[\w.-]+/g));
   for (const name of packages) {
-    if (!section.includes(name)) {
+    if (!listed.has(name)) {
       fail(`README.md Packages section does not list workspace package "${name}".`);
     }
   }
@@ -301,7 +302,7 @@ function checkPackagesTable() {
   // Catch the reverse case: a package named in the docs that no longer exists.
   // Matches any scoped name rather than hard-coding ours, so a scope change cannot
   // silently turn the check off.
-  for (const match of section.matchAll(/`(@[\w-]+\/[\w-]+)`/g)) {
+  for (const match of section.matchAll(/`(@[\w.-]+\/[\w.-]+)`/g)) {
     if (!packages.includes(match[1])) {
       fail(
         `README.md Packages section lists "${match[1]}", which is not a workspace ` +
