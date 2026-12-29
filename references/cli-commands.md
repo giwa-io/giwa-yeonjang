@@ -692,7 +692,8 @@ With `--factory` (4337 mode) the result also has `userOpHash`: the UserOperation
 
 ### `fund policy`
 
-View details of a registered funding policy.
+View details of a registered funding policy. In human-readable output, validity timestamps
+outside the supported date range are shown as Unix seconds. Zero means no restriction.
 
 ```
 giwa [--json] fund policy [flags]
