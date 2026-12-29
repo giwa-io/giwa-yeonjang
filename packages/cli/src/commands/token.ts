@@ -51,7 +51,10 @@ Examples:
       const tokens = await searchTokens(client, { query: token });
 
       if (tokens.length === 0) {
-        throw new Error(`No tokens found matching "${token}".`);
+        throw new GIWAError({
+          code: GIWAErrorCode.TOKEN_SEARCH_FAILED,
+          message: `No tokens found matching "${token}".`,
+        });
       }
 
       if (tokens.length === 1) {
