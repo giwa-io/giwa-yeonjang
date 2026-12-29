@@ -74,6 +74,12 @@ describe('sanitizeForTerminal', () => {
 });
 
 describe('sanitizeToWidth', () => {
+  it('pads rather than printing half a supplementary character at the boundary', () => {
+    expect(sanitizeToWidth('123456789🚀', 10)).toBe('123456789 ');
+    expect(sanitizeToWidth('12345678🚀', 10)).toBe('12345678🚀');
+    expect(sanitizeToWidth('🚀', 0)).toBe('');
+  });
+
   it('pads short values to the requested width', () => {
     expect(sanitizeToWidth('USDC', 10)).toBe('USDC      ');
     expect(sanitizeToWidth('USDC', 10)).toHaveLength(10);

@@ -71,7 +71,8 @@ export function sanitizeForTerminal(value: string): string {
  * ```
  */
 export function sanitizeToWidth(value: string, width: number): string {
-  return sanitizeForTerminal(value).slice(0, width).padEnd(width);
+  // A UTF-16 slice can end halfway through an emoji. Pad that slot instead.
+  return sanitizeForTerminal(value).slice(0, width).replace(/[\uD800-\uDBFF]$/, '').padEnd(width);
 }
 
 /**
