@@ -10,7 +10,8 @@ const MOCK_UPBIT_ID = '0x' + 'ab'.repeat(32);
 const MOCK_RAW_ATTESTER = '0x' + 'cd'.repeat(32);
 const MOCK_CODE_HASH = '0x' + 'ef'.repeat(32);
 
-vi.mock('@giwa-io/core', () => {
+vi.mock('@giwa-io/core', async (importOriginal) => {
+  const { canonicalizeDomain } = await importOriginal<typeof import('@giwa-io/core')>();
   class GIWAError extends Error {
     code: string;
     details?: unknown;
@@ -28,6 +29,7 @@ vi.mock('@giwa-io/core', () => {
     }
   }
   return {
+    canonicalizeDomain,
     isVerifiedAddress: vi.fn(async () => true),
     getVerifiedBalance: vi.fn(async () => 1000000000000000000n),
     isVerifiedCode: vi.fn(async () => false),
@@ -266,13 +268,13 @@ describe('dojang code command', () => {
 
     await createProgram().parseAsync([
       'node', 'giwa', 'dojang', 'code',
-      '--hash', MOCK_CODE_HASH, '--domain', 'example.com', '--attester', 'upbit',
+      '--hash', MOCK_CODE_HASH, '--domain', ' Ex ample.COM ', '--attester', 'upbit',
     ]);
 
     const output = spy.mock.calls.map((c) => c[0]).join('\n');
     expect(output).toContain('verified');
     expect(output).toContain('false');
-    expect(output).toContain('example.com');
+    expect(spy).toHaveBeenCalledWith('domain: example.com');
   });
 });
 
