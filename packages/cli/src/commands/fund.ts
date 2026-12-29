@@ -34,7 +34,10 @@ function resolvePolicyId(input: string): `0x${string}` {
 
 /** Format a Unix timestamp for display. 0 means "no restriction" in the contract. */
 function fmtTime(t: number): string {
-  return t === 0 ? '(no restriction)' : new Date(t * 1000).toISOString();
+  if (t === 0) return '(no restriction)';
+  // The policy's uint48 seconds can exceed the range of JavaScript dates.
+  const date = new Date(t * 1000);
+  return Number.isNaN(date.getTime()) ? `${t} (Unix seconds)` : date.toISOString();
 }
 
 /** ABI for ERC-20 decimals() and symbol() calls */

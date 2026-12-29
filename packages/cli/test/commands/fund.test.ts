@@ -343,6 +343,22 @@ describe('fund policy command', () => {
     expect(output).toContain(MOCK_AGENT_ADDR);
   });
 
+  it('shows Unix seconds for uint48 timestamps outside the Date range', async () => {
+    const { getPolicy } = await import('@giwa-io/core') as { getPolicy: ReturnType<typeof vi.fn> };
+    getPolicy.mockResolvedValueOnce(mockPolicy({ validUntil: 2 ** 48 - 1 }));
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    await createProgram().parseAsync([
+      'node', 'giwa', 'fund', 'policy',
+      '--human-wallet', MOCK_HUMAN_WALLET,
+      '--policy-id', 'test-policy',
+    ]);
+
+    const output = spy.mock.calls.map(c => c[0]).join('\n');
+    expect(output).toMatch(/Valid After:\s+\(no restriction\)/);
+    expect(output).toMatch(/Valid Until:\s+281474976710655 \(Unix seconds\)/);
+  });
+
   it('should resolve hex policyId for policy command', async () => {
     const { getPolicy: getPolicyMock } = await import('@giwa-io/core') as { getPolicy: ReturnType<typeof vi.fn> };
     const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
