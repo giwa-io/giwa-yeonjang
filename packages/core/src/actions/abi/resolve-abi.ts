@@ -1,5 +1,5 @@
 import type { Abi, Address, Chain, Hex } from 'viem';
-import { isAddress } from 'viem';
+import { isAddress, parseAbiItem } from 'viem';
 import { getExplorerApiUrl } from '../../resources/explorer';
 import { matchWellKnownAbi } from '../../resources/well-known-abi';
 
@@ -44,15 +44,24 @@ interface BlockscoutContractResponse {
   implementations?: Array<{ address_hash: Address; name: string }>;
 }
 
-/** Parse "transfer(address,uint256)" into a minimal ABI function item. */
+/** Parse a 4byte signature, including nested tuples and tuple arrays. */
 function parseTextSignatureToAbi(textSig: string): Abi[number] | null {
-  const match = textSig.match(/^(\w+)\(([^)]*)\)$/);
-  if (!match) return null;
-  const [, name, rawInputs] = match;
-  const inputs = rawInputs
-    ? rawInputs.split(',').map((type, i) => ({ name: `arg${i}`, type: type.trim() }))
-    : [];
-  return { type: 'function', name, inputs, outputs: [], stateMutability: 'nonpayable' };
+  if (!/^\w+\(.*\)$/.test(textSig)) return null;
+  try {
+    // Splitting on commas loses tuple boundaries and their components. Let
+    // viem validate and parse the same ABI grammar used by the decoder.
+    const item = parseAbiItem(`function ${textSig}`);
+    if (item.type !== 'function') return null;
+    return {
+      ...item,
+      inputs: item.inputs.map((input, i) => ({ ...input, name: `arg${i}` })),
+      outputs: [],
+      stateMutability: 'nonpayable',
+    };
+  } catch {
+    // An invalid third-party signature is an unavailable ABI, not a query error.
+    return null;
+  }
 }
 
 /**

@@ -479,6 +479,42 @@ describe('tx get (formatArgValue branches)', () => {
 describe('tx get (handleOps rendering)', () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
+  it.each([
+    ['positional tuples', [['0xSender', 7n, '0x', '0xabcdef1234567890']]],
+    ['mixed named and positional tuples', [
+      { sender: '0xNamedSender', nonce: 8n, callData: '0xfeedface' },
+      ['0xSender', 7n, '0x', '0xabcdef1234567890'],
+    ]],
+    ['null and primitive entries', [null, '0xSender', 7n]],
+  ])('uses generic args for handleOps with %s', async (_label, ops) => {
+    const { getTransaction } = await import('@giwa-io/core');
+    vi.mocked(getTransaction).mockResolvedValueOnce({
+      ...MOCK_TX_INFO,
+      decodedCall: {
+        functionName: 'handleOps',
+        args: [ops, '0xBeneficiary'],
+        inputs: [{ name: '', type: 'tuple[]' }, { name: '', type: 'address' }],
+        selector: '0x765e827f',
+      },
+    });
+
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await createProgram().parseAsync(['node', 'giwa', 'tx', 'get', MOCK_TX_HASH]);
+
+    const output = spy.mock.calls.map((c) => c[0] as string).join('\n');
+    expect(output).toContain('args:');
+    expect(output).toContain('[0]:');
+    expect(output).toContain('[1]:');
+    expect(output).toContain('0xSender');
+    expect(output).toContain('7');
+    expect(output).toContain('0xBeneficiary');
+    expect(output).not.toContain('UserOp [');
+    expect(output).not.toMatch(/sender:\s+\?/);
+    if (_label !== 'null and primitive entries') {
+      expect(output).toContain('0xabcdef1234567890');
+    }
+  });
+
   it('renders handleOps UserOp blocks with sender, nonce, callData, paymaster, beneficiary', async () => {
     const { getTransaction } = await import('@giwa-io/core');
     vi.mocked(getTransaction).mockResolvedValueOnce({
@@ -761,7 +797,7 @@ describe('tx get (handleOps edge cases)', () => {
     expect(output).toContain('42');
   });
 
-  it('handleOps with undefined sender, nonce, callData, paymasterAndData', async () => {
+  it('uses generic args when handleOps entries have no named sender field', async () => {
     const { getTransaction } = await import('@giwa-io/core');
     vi.mocked(getTransaction).mockResolvedValueOnce({
       ...MOCK_TX_INFO,
@@ -780,8 +816,9 @@ describe('tx get (handleOps edge cases)', () => {
     await createProgram().parseAsync(['node', 'giwa', 'tx', 'get', MOCK_TX_HASH]);
 
     const output = spy.mock.calls.map((c) => c[0] as string).join('\n');
-    expect(output).toContain('sender:');
-    expect(output).toContain('?');
+    expect(output).toContain('args:');
+    expect(output).not.toContain('UserOp [');
+    expect(output).not.toContain('sender:');
     expect(output).not.toContain('callData:');
     expect(output).not.toContain('paymaster:');
   });

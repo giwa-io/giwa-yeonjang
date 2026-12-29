@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { Abi, Address } from 'viem';
+import { decodeFunctionData, encodeFunctionData } from 'viem';
 import { giwaSepolia } from 'viem/chains';
 
 import { resolveABI } from '../../src/actions/abi/resolve-abi';
@@ -663,6 +664,62 @@ describe('resolveABI', () => {
 
   // ── 3. 4byte fallback edge cases ─────────────────────────────────────
   describe('4byte fallback', () => {
+    const structuredSignatures = [
+      {
+        signature: 'execute((address,uint256,bytes)[])',
+        input: {
+          type: 'tuple[]',
+          components: [{ type: 'address' }, { type: 'uint256' }, { type: 'bytes' }],
+        },
+        args: [[[MOCK_FROM, 42n, '0x1234']]],
+      },
+      {
+        signature: 'configure((address,(uint256,bool)))',
+        input: {
+          type: 'tuple',
+          components: [
+            { type: 'address' },
+            { type: 'tuple', components: [{ type: 'uint256' }, { type: 'bool' }] },
+          ],
+        },
+        args: [[MOCK_FROM, [42n, true]]],
+      },
+      {
+        signature: 'batch((address,uint256)[2])',
+        input: {
+          type: 'tuple[2]',
+          components: [{ type: 'address' }, { type: 'uint256' }],
+        },
+        args: [[[MOCK_FROM, 42n], [MOCK_TO, 84n]]],
+      },
+    ];
+
+    it.each(structuredSignatures)('decodes calldata using the fallback for $signature', async ({ signature, input, args }) => {
+      // Encode from a separately specified ABI, not the resolver's parser.
+      const functionName = signature.slice(0, signature.indexOf('('));
+      const expected: Abi = [{
+        type: 'function', name: functionName,
+        inputs: [{ ...input, name: 'arg0' }], outputs: [], stateMutability: 'nonpayable',
+      }];
+      const data = encodeFunctionData({ abi: expected, functionName, args });
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(mockResponse({
+        results: [{ id: 1, text_signature: signature }],
+      })));
+
+      const resolved = await resolveABI(MOCK_ADDRESS, { calldataSelector: data.slice(0, 10) as Hex });
+
+      expect(resolved).toEqual(expected);
+      expect(decodeFunctionData({ abi: resolved!, data }).args).toEqual(args);
+    });
+
+    it.each(['invalid-no-parens', 'broken((address,uint256)', 'bad(uint257)', 'bad(notAnAbiType)'])('returns null for invalid signature %s', async (signature) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(mockResponse({
+        results: [{ id: 1, text_signature: signature }],
+      })));
+
+      await expect(resolveABI(MOCK_ADDRESS, { calldataSelector: UNKNOWN_SELECTOR })).resolves.toBeNull();
+    });
+
     it('returns null when 4byte returns count:0', async () => {
       vi.stubGlobal('fetch', vi.fn()
         .mockResolvedValueOnce(mockResponse({ is_verified: false, abi: null, name: '' }))
@@ -939,6 +996,37 @@ describe('resolveABI', () => {
 // ── 5. autoResolve in getTransaction ───────────────────────────────────────
 
 describe('getTransaction autoResolve', () => {
+  it('recovers a tuple-based swap call through the 4byte fallback', async () => {
+    // Uniswap V3 SwapRouter's canonical exactInputSingle tuple signature.
+    const signature = 'exactInputSingle((address,address,uint24,address,uint256,uint256,uint256,uint160))';
+    const swapAbi = [{
+      type: 'function', name: 'exactInputSingle', stateMutability: 'payable',
+      inputs: [{ type: 'tuple', components: [
+        { type: 'address' }, { type: 'address' }, { type: 'uint24' }, { type: 'address' },
+        { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint160' },
+      ] }], outputs: [{ type: 'uint256' }],
+    }] as const;
+    const args = [[MOCK_FROM, MOCK_TO, 3000, MOCK_FROM, 1700000000n, 1000000n, 900000n, 0n]] as const;
+    const calldata = encodeFunctionData({ abi: swapAbi, functionName: 'exactInputSingle', args });
+    expect(calldata.slice(0, 10)).toBe('0x414bf389');
+    const client = createMockGIWAClient({
+      eth_getTransactionByHash: () => makeTxResponse(calldata),
+      eth_getTransactionReceipt: () => makeReceiptResponse(),
+      eth_getBlockByHash: () => makeBlockResponse(),
+    });
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(mockResponse({ is_verified: false, abi: null, name: '' }))
+      .mockResolvedValueOnce(mockResponse({ results: [{ id: 1, text_signature: signature }] })),
+    );
+
+    const result = await getTransaction(client, { hash: MOCK_TX_HASH, autoResolve: true });
+
+    expect(result.decodedCall).toMatchObject({ functionName: 'exactInputSingle', args, selector: '0x414bf389' });
+    expect(result.status).toBe('success');
+    expect(result.inclusion).toBe('sealed');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it('calls resolveABI when autoResolve:true and no abi param provided', async () => {
     const calldata = (TRANSFER_SELECTOR + '00'.repeat(64)) as Hex;
     const client = createMockGIWAClient({
