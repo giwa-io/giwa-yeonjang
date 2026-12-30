@@ -64,7 +64,7 @@ export function resolveAttesterId(input: string): `0x${string}` {
   }
 
   const normalized = trimmed.toLowerCase();
-  if (normalized in ATTESTER_NAME_TO_ID) {
+  if (Object.hasOwn(ATTESTER_NAME_TO_ID, normalized)) {
     return ATTESTER_NAME_TO_ID[normalized];
   }
 

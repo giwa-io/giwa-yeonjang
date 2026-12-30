@@ -65,6 +65,12 @@ describe('resolveAttesterId', () => {
     expect(resolveAttesterId('  Testnet-Faucet ')).toBe(TESTNET_FAUCET_ID);
   });
 
+  it('reports an unpublished name even when it matches an inherited property', () => {
+    expect(() => resolveAttesterId('constructor')).toThrow(
+      /Unknown attester "constructor"\. Known names: .*giwa dojang attesters/,
+    );
+  });
+
   it('points to `giwa dojang attesters` for unknown names', () => {
     expect(() => resolveAttesterId('acme')).toThrow(
       /Unknown attester "acme"\. Known names: upbit, testnet-faucet\. .*giwa dojang attesters/,
