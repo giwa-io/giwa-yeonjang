@@ -51,7 +51,7 @@ Examples:
 
         if (tokens.length > 1) {
           if (!json) {
-            printTokenTable(tokens);
+            printTokenTable(tokens, console.error);
           }
           throw new GIWAError({
             code: GIWAErrorCode.TOKEN_SEARCH_FAILED,
