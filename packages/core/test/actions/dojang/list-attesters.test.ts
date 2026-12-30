@@ -249,6 +249,7 @@ describe('listDojangAttesters', () => {
     ['an empty object', {}],
     ['an index that is an object', { block_number: 19, index: { n: 0 }, items_count: 50 }],
     ['no index', { block_number: 19, items_count: 50 }],
+    ['a negative item count', { block_number: 19, index: 0, items_count: -1 }],
     ['a negative block number', { block_number: -1, index: 0 }],
   ])('fails on a next_page_params cursor with %s rather than request another page', async (_label, cursor) => {
     vi.stubGlobal('fetch', vi.fn(async () => ({
