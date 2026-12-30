@@ -294,15 +294,17 @@ describe('tx diagnose (--abi flag)', () => {
     expect(out.ok).toBe(true);
   });
 
-  it('throws error for invalid --abi JSON', async () => {
+  it.each(['not-valid-json{{{', '', 'null', '{"abi":[]}'])('rejects invalid --abi %j before lookup', async (abi) => {
+    const { diagnoseTransaction } = await import('@giwa-io/core');
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
 
     await createProgram().parseAsync([
       'node', 'giwa', '--json', 'tx', 'diagnose', MOCK_TX_HASH,
-      '--abi', 'not-valid-json{{{',
+      '--abi', abi,
     ]);
 
+    expect(diagnoseTransaction).not.toHaveBeenCalled();
     expect(exitSpy).toHaveBeenCalledWith(1);
     const out = JSON.parse(logSpy.mock.calls[0][0] as string);
     expect(out.ok).toBe(false);

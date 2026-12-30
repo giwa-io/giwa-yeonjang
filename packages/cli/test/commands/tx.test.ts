@@ -175,15 +175,17 @@ describe('tx get (error handling)', () => {
     expect(out.error.code).toBe('TX_NOT_FOUND');
   });
 
-  it('throws error for invalid --abi JSON string', async () => {
+  it.each(['not-valid-json{{{', '', 'null', '{"abi":[]}'])('rejects invalid --abi %j before lookup', async (abi) => {
+    const { getTransaction } = await import('@giwa-io/core');
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
 
     await createProgram().parseAsync([
       'node', 'giwa', '--json', 'tx', 'get', MOCK_TX_HASH,
-      '--abi', 'not-valid-json{{{',
+      '--abi', abi,
     ]);
 
+    expect(getTransaction).not.toHaveBeenCalled();
     expect(exitSpy).toHaveBeenCalledWith(1);
     const out = JSON.parse(logSpy.mock.calls[0][0] as string);
     expect(out.ok).toBe(false);

@@ -40,6 +40,20 @@ function parseTxHash(value: string): `0x${string}` {
   return v as `0x${string}`;
 }
 
+function parseTxAbi(value?: string): Abi | undefined {
+  if (value === undefined) return undefined;
+  let abi: unknown;
+  try {
+    abi = JSON.parse(value);
+  } catch {
+    throw new Error(`Invalid --abi JSON: ${value.slice(0, 80)}`);
+  }
+  if (!Array.isArray(abi)) {
+    throw new Error('Invalid --abi JSON: expected an ABI array');
+  }
+  return abi;
+}
+
 export const txCommand = new Command('tx').description('Transaction operations');
 
 // ── Command definition ────────────────────────────────────────────────────────
@@ -70,14 +84,7 @@ Examples:
     await runAction(async () => {
       const { rpcUrl, chain } = resolveNetwork(opts);
       const client = createReadOnlyClient(rpcUrl, chain);
-      let abi: Abi | undefined;
-      if (opts.abi) {
-        try {
-          abi = JSON.parse(opts.abi) as Abi;
-        } catch {
-          throw new Error(`Invalid --abi JSON: ${opts.abi.slice(0, 80)}`);
-        }
-      }
+      const abi = parseTxAbi(opts.abi);
       const info = await getTransaction(client as Parameters<typeof getTransaction>[0], {
         // Validate the shape here rather than letting a malformed hash reach the
         // RPC, which answers with "Invalid parameters were provided to the RPC
@@ -149,14 +156,7 @@ Examples:
       const { rpcUrl, chain } = resolveNetwork(opts);
       const client = createReadOnlyClient(rpcUrl, chain);
 
-      let abi: Abi | undefined;
-      if (opts.abi) {
-        try {
-          abi = JSON.parse(opts.abi) as Abi;
-        } catch {
-          throw new Error(`Invalid --abi JSON: ${opts.abi.slice(0, 80)}`);
-        }
-      }
+      const abi = parseTxAbi(opts.abi);
 
       const result = await diagnoseTransaction(
         client as Parameters<typeof diagnoseTransaction>[0],
