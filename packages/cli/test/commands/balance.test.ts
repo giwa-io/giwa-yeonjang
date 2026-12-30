@@ -136,7 +136,7 @@ describe('balance command', () => {
     expect(out.ok).toBe(true);
   });
 
-  it('shows token list when multiple search results', async () => {
+  it('keeps ambiguous token matches on stderr when balance output is redirected', async () => {
     const { searchTokens } = await import('@giwa-io/core');
     vi.mocked(searchTokens).mockResolvedValueOnce([
       {
@@ -153,14 +153,17 @@ describe('balance command', () => {
       },
     ]);
 
-    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const stdout = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
 
     await createProgram().parseAsync([
       'node', 'giwa', 'balance', MOCK_ADDRESS, '--token', 'usd',
     ]);
 
-    const output = spy.mock.calls.map(c => c[0]).join('\n');
+    expect(stdout).not.toHaveBeenCalled();
+    const output = stderr.mock.calls.map(c => c[0]).join('\n');
+    expect(output).toContain('TOKEN_SEARCH_FAILED');
     expect(output).toContain('USDC');
     expect(output).toContain('USDT');
     expect(exitSpy).toHaveBeenCalledWith(1);
