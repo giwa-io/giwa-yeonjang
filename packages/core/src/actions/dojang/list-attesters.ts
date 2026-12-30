@@ -219,6 +219,7 @@ function isLogCursor(next: unknown): next is Record<string, string | number | bo
   const cursor = next as Record<string, unknown>;
   return isNonNegativeInteger(cursor.block_number)
     && isNonNegativeInteger(cursor.index)
+    && (cursor.items_count === undefined || isNonNegativeInteger(cursor.items_count))
     && Object.values(cursor).every((v) => ['string', 'number', 'boolean'].includes(typeof v));
 }
 
