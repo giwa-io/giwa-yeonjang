@@ -47,6 +47,7 @@ GIWA RPC nodes return a receipt as soon as a transaction is preconfirmed, so a w
 
 | Command | Description | Auth |
 |---------|-------------|------|
+| `giwa doctor` | Diagnose RPC, block freshness, Dojang bytecode; optional bundler | No |
 | `giwa account create` | Create new account | No |
 | `giwa account import` | Import existing account | No |
 | `giwa balance <addr>` | Check ETH balance | No |
@@ -340,3 +341,9 @@ Priority: CLI flag > environment variable. Use `--key @file.txt` to read from fi
 
 - [CLI Command Reference](references/cli-commands.md) -- detailed per-command documentation with all flags, examples, and JSON schemas
 - [Error Code Catalog](references/error-codes.md) -- full error code reference with cause and resolution for every code
+
+### Network health
+
+Use `giwa --json doctor` for read-only RPC and deployment checks. Add `--bundler`
+to check ERC-4337 support. See [CLI reference](references/cli-commands.md#network-health-doctor).
+An unhealthy report exits 1 with `DOCTOR_UNHEALTHY` and includes all checks.

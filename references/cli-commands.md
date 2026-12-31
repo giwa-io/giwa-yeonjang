@@ -1091,3 +1091,29 @@ giwa --json dojang attest balance 0x568C... --coin ETH --snapshot 1700000000 \
   --amount 1000000000000000000 --salt 0xabc... --proofs @proofs.json \
   --attester upbit --key @key.txt
 ```
+
+## Network health: doctor
+
+Run `giwa doctor` or `giwa --json doctor` before debugging an integration. The
+command checks the RPC chain ID, age of the latest sealed block, and bytecode at
+all configured Dojang contracts and resolvers. It requires no key and never
+submits transactions. Bytecode presence does not verify contract implementation,
+permissions or attestation validity.
+
+Optional flags:
+
+- `--rpc <url>` overrides `GIWA_RPC_URL`; otherwise use the selected chain default.
+- `--preconf` selects the Flashblocks endpoint; freshness still reads `latest`.
+- `--max-block-age <seconds>` accepts 1–86400 (default 60). Check the local clock.
+- `--bundler <url>` checks its chain ID and advertised EntryPoints. Omitted means skipped.
+- `--entry-point <address>` selects the required EntryPoint (default SDK v0.9).
+
+Each check reports `pass`, `fail` or `skip`. Exit status is 1 if any check fails,
+otherwise 0. JSON keeps the report in `result`; an unhealthy report also has
+`ok: false` and error code `DOCTOR_UNHEALTHY`. This is a CLI health verdict,
+not an SDK exception. RPC URLs and raw request errors are omitted from output.
+The check uses an eight-second deadline per request with no retries.
+
+```bash
+giwa --json doctor --bundler https://sepolia-bundler.giwa.io
+```

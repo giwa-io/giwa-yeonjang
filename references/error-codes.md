@@ -297,3 +297,8 @@ Non-GIWAError exceptions (unexpected errors, unhandled rejections) are wrapped b
 ```
 
 This code indicates a bug or an unhandled edge case. If encountered repeatedly, report it as an issue.
+
+## CLI network health
+
+`DOCTOR_UNHEALTHY`: `giwa doctor` completed and at least one health check failed.
+Inspect `result.checks`; correct the indicated RPC, clock, deployment or bundler configuration.
