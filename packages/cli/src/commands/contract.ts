@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import { parseEther } from 'viem';
 import type { Abi, Address, Hex } from 'viem';
 import {
+  parseSignature,
   readContract,
   writeContract,
   createGIWAClient,
@@ -31,8 +32,9 @@ export const contractCommand = new Command('contract').description('Contract int
  * Note: hex numbers (0xff) are NOT auto-converted — pass as decimal instead.
  * Use --abi with full ABI JSON if auto-conversion doesn't match your needs.
  */
-export function parseCliArgs(args: string[]): unknown[] {
-  return args.map((arg) => {
+export function parseCliArgs(args: string[], inputs?: readonly { type: string }[]): unknown[] {
+  return args.map((arg, index) => {
+    if (inputs?.[index]?.type === 'string') return arg;
     if (/^-?\d+$/.test(arg)) return BigInt(arg);
     if (arg === 'true') return true;
     if (arg === 'false') return false;
@@ -55,7 +57,8 @@ contractCommand
 Note: Include return type in signature for decoded results.
       Without it, the return value will be undefined.
 
-      Integer args are auto-converted to BigInt, "true"/"false" to boolean.
+      Declared string inputs stay literal with a signature or unambiguous --abi.
+      Other integer args are auto-converted to BigInt, "true"/"false" to boolean.
 
 Examples:
   $ giwa contract read 0xToken "balanceOf(address) view returns (uint256)" 0xUser
@@ -75,8 +78,6 @@ Examples:
       const { rpcUrl, chain } = resolveNetwork(opts);
       const client = createReadOnlyClient(rpcUrl, chain);
 
-      const parsedArgs = parseCliArgs(args);
-
       let result: unknown;
       if (opts.abi) {
         let abi: Abi;
@@ -85,24 +86,31 @@ Examples:
         } catch {
           throw new Error(`Invalid --abi JSON: ${opts.abi.slice(0, 80)}`);
         }
+        // Leave ambiguous overloads to the existing conversion rules.
+        const matches = Array.isArray(abi) ? abi.filter(
+          (item) => item?.type === 'function' && item.name === signature &&
+            item.inputs?.length === args.length,
+        ) : [];
+        const fn = matches.length === 1 ? matches[0] : undefined;
         result = await readContract(client, {
           address: address as Address,
           abi,
           functionName: signature,
-          args: parsedArgs,
+          args: parseCliArgs(args, fn?.type === 'function' ? fn.inputs : undefined),
         });
       } else if (opts.autoResolve) {
         result = await readContract(client, {
           address: address as Address,
           autoResolve: true,
           functionName: signature,
-          args: parsedArgs,
+          args: parseCliArgs(args),
         });
       } else {
+        const [fn] = parseSignature(signature);
         result = await readContract(client, {
           address: address as Address,
           signature,
-          args: parsedArgs,
+          args: parseCliArgs(args, fn.type === 'function' ? fn.inputs : undefined),
         });
       }
 

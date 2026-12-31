@@ -384,6 +384,8 @@ giwa [--json] contract read <address> <signature> [args...] [flags]
 | `<signature>` | Solidity function signature (e.g., `"balanceOf(address) view returns (uint256)"`) or function name when used with `--abi` or `--auto-resolve` |
 | `[args...]` | Function arguments (integers auto-convert to BigInt, `"true"`/`"false"` to boolean) |
 
+With a signature or a single `--abi` function matching the name and argument count, `string` inputs keep their exact text (including `000123` and `false`). Other arguments use automatic conversion.
+
 **Important:** Include the return type in the signature for decoded results. Without it, the return value will be `undefined`.
 
 **Flags:**

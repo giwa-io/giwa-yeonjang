@@ -3,7 +3,8 @@ import { Command } from 'commander';
 
 import { contractCommand } from '../../src/commands/contract';
 
-vi.mock('@giwa-io/core', () => {
+vi.mock('@giwa-io/core', async (importOriginal) => {
+  const { parseSignature } = await importOriginal<typeof import('@giwa-io/core')>();
   class GIWAError extends Error {
     code: string;
     constructor(opts: { code: string; message: string }) {
@@ -15,6 +16,7 @@ vi.mock('@giwa-io/core', () => {
     }
   }
   return {
+    parseSignature,
     readContract: vi.fn(),
     writeContract: vi.fn(),
     // Flashblocks: commands report whether the receipt's block is sealed.
@@ -73,6 +75,24 @@ describe('contract read', () => {
   afterEach(() => {
     if (savedRpc === undefined) delete process.env.GIWA_RPC_URL;
     else process.env.GIWA_RPC_URL = savedRpc;
+  });
+
+  it.each(['signature', 'abi'])('preserves string literals alongside typed %s arguments', async (mode) => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const core = await import('@giwa-io/core');
+    const signature = 'lookup(string,string,uint256,bool) view returns (bool)';
+    const spec = mode === 'abi'
+      ? ['lookup', '--abi', JSON.stringify(core.parseSignature(signature))]
+      : [signature];
+    await createProgram().parseAsync([
+      'node', 'giwa', 'contract', 'read',
+      '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+      ...spec, '000123', 'false', '9007199254740993', 'true',
+    ]);
+    expect(core.readContract).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ args: ['000123', 'false', 9007199254740993n, true] }),
+    );
   });
 
   it('calls readContract with signature and outputs value (json)', async () => {

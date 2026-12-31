@@ -184,7 +184,7 @@ giwa [--json] contract read <address> <signature> [args...] [flags]
 
 The `<signature>` argument is a human-readable function signature. Include the return type for decoded results; without it, the return value will be `undefined`.
 
-Integer arguments are auto-converted to BigInt, `"true"`/`"false"` to boolean.
+With a signature or a single `--abi` function matching the name and argument count, `string` inputs keep their exact text (including `000123` and `false`). Other arguments use automatic conversion. Integer arguments are auto-converted to BigInt, `"true"`/`"false"` to boolean.
 
 **Examples:**
 

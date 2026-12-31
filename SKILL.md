@@ -211,6 +211,8 @@ giwa --json tx diagnose 0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f
 
 ### Scenario 3: Read Contract
 
+With a signature or a single `--abi` function matching the name and argument count, `string` inputs keep their exact text (including `000123` and `false`). Other arguments use automatic conversion.
+
 **Step 1:** Read a token balance using a human-readable signature:
 
 ```bash
