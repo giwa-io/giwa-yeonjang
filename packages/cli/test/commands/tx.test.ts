@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Command } from 'commander';
+import { readFileSync } from 'node:fs';
 
 import { txCommand } from '../../src/commands/tx';
 
@@ -188,6 +189,22 @@ describe('tx get (error handling)', () => {
     const out = JSON.parse(logSpy.mock.calls[0][0] as string);
     expect(out.ok).toBe(false);
     expect(out.error.message).toMatch(/Invalid --abi JSON/);
+  });
+
+  it.each(['SKILL.md', 'references/cli-commands.md'])('accepts example transaction hashes in %s', async (file) => {
+    const { getTransaction } = await import('@giwa-io/core');
+    const docs = readFileSync(new URL(`../../../../${file}`, import.meta.url), 'utf8');
+    const hashes = new Set(Array.from(docs.matchAll(/^giwa (?:--json )?tx (?:get|diagnose) (0x\S+)/gm), m => m[1]));
+    expect(hashes.size).toBeGreaterThan(0);
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+
+    // Both subcommands use the same hash parser. Only exercise it against the mock.
+    for (const hash of hashes) {
+      vi.mocked(getTransaction).mockResolvedValueOnce(MOCK_TX_INFO);
+      await createProgram().parseAsync(['node', 'giwa', '--json', 'tx', 'get', hash]);
+      expect(exit, hash).not.toHaveBeenCalled();
+    }
   });
 
   it('rejects a malformed hash before reaching the RPC', async () => {

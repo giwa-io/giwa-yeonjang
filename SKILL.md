@@ -173,14 +173,14 @@ First, the `tx get` result itself must say `"inclusion": "sealed"` **and** `"sta
 **Step 1:** Get transaction details:
 
 ```bash
-giwa --json tx get 0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8
+giwa --json tx get 0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e
 ```
 
 ```json
 {
   "ok": true,
   "result": {
-    "hash": "0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8",
+    "hash": "0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e",
     "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
     "to": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
     "status": "reverted"
@@ -191,14 +191,14 @@ giwa --json tx get 0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0
 **Step 2:** Run diagnosis:
 
 ```bash
-giwa --json tx diagnose 0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8
+giwa --json tx diagnose 0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e
 ```
 
 ```json
 {
   "ok": true,
   "result": {
-    "hash": "0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8",
+    "hash": "0x9f8e7d6c5b4a3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e",
     "status": "reverted",
     "diagnosis": {
       "failureType": "revert",
