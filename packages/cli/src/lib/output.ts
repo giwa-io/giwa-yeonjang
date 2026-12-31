@@ -63,14 +63,14 @@ export function printSuccess(result: Record<string, unknown>, json: boolean): vo
  * // stdout: {"ok":false,"error":{"code":"TRANSFER_FAILED","message":"tx reverted"}}
  * ```
  */
-export function printError(error: unknown, json: boolean): void {
+export function printError(error: unknown, json: boolean, indent?: number): void {
   const formatted =
     error instanceof GIWAError
       ? error.toJSON()
       : { code: 'CLI_UNKNOWN_ERROR', message: error instanceof Error ? error.message : String(error) };
 
   if (json) {
-    printJson({ ok: false, error: formatted });
+    printJson({ ok: false, error: formatted }, indent);
   } else {
     console.error(`Error [${formatted.code}]: ${sanitizeForTerminal(formatted.message)}`);
   }
