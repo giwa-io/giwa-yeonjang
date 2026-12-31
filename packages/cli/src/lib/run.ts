@@ -16,12 +16,12 @@ import { printError } from './output';
  */
 export async function runAction(
   fn: () => Promise<void>,
-  opts: { json: boolean },
+  opts: { json: boolean; pretty?: boolean },
 ): Promise<void> {
   try {
     await fn();
   } catch (error) {
-    printError(error, opts.json);
+    printError(error, opts.json, opts.pretty ? 2 : undefined);
     process.exit(1);
   }
 }

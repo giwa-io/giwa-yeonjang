@@ -156,6 +156,21 @@ describe('tx get (error handling)', () => {
     vi.clearAllMocks();
   });
 
+  it.each(['get', 'diagnose'])('honors --pretty on tx %s errors', async (command) => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+
+    await createProgram().parseAsync([
+      'node', 'giwa', '--json', 'tx', command, MOCK_TX_HASH, '--pretty', '--abi', '{',
+    ]);
+
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    const raw = logSpy.mock.calls[0][0] as string;
+    const payload = JSON.parse(raw);
+    expect(payload).toMatchObject({ ok: false, error: { message: 'Invalid --abi JSON: {' } });
+    expect(raw).toBe(JSON.stringify(payload, null, 2));
+  });
+
   it('calls process.exit(1) and prints error when TX_NOT_FOUND', async () => {
     const { getTransaction, GIWAError } = await import('@giwa-io/core');
     vi.mocked(getTransaction).mockRejectedValueOnce(

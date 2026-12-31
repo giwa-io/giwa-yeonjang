@@ -118,7 +118,7 @@ Examples:
         }
         printTransactionInfo(info, tokenInfos);
       }
-    }, { json });
+    }, { json, pretty });
   });
 
 // ── Diagnose subcommand ──────────────────────────────────────────────────────
@@ -168,5 +168,5 @@ Examples:
       } else {
         printDiagnosisResult(result);
       }
-    }, { json });
+    }, { json, pretty });
   });
