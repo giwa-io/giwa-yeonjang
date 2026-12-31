@@ -1,5 +1,6 @@
 import { Command } from 'commander';
 
+import { doctorCommand } from './commands/doctor';
 import { accountCommand } from './commands/account';
 import { contractCommand } from './commands/contract';
 import { transferCommand } from './commands/transfer';
@@ -17,6 +18,7 @@ const program = new Command()
   .version(CLI_VERSION)
   .option('--json', 'Output as JSON', false);
 
+program.addCommand(doctorCommand);
 program.addCommand(accountCommand);
 program.addCommand(contractCommand);
 program.addCommand(transferCommand);
